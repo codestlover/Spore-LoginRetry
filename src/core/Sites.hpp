@@ -13,6 +13,9 @@ constexpr uint32_t ResultFunction = 0x607840;
 constexpr uint32_t ResponseFunction = 0x61de40;
 constexpr uint32_t SubmitFunction = 0x6117a0;
 constexpr uint32_t RequestsFunction = 0x67caf0;
+constexpr uint32_t CloseFunction = 0x607600;
+constexpr uint32_t ConnectingRead = 0x60787a;
+constexpr uint32_t MessagesFunction = 0x67dc80;
 constexpr uint32_t UserFunction = 0x6e6560;
 constexpr uint32_t PasswordFunction = 0x989210;
 constexpr uint32_t StatusLineRead = 0x943b5a;
@@ -35,6 +38,10 @@ constexpr unsigned UserOffset = 0x4;
 constexpr unsigned PasswordOffset = 0x14;
 constexpr unsigned StatusOffset = 0x43c;
 
+constexpr uint32_t ConnectedMessage = 0x56bbd7f;
+constexpr uint32_t LoginShownMessage = 0x44db12e;
+constexpr unsigned SendEntry = 5;
+
 struct Signature {
     uint32_t address;
     unsigned size;
@@ -49,6 +56,12 @@ constexpr Signature kSignatures[] = {
     {ResponseFunction, 11, {0x8b, 0x44, 0x24, 0x08, 0x53, 0x56, 0x57, 0x8b, 0xf1, 0x85, 0xc0}},
     {SubmitFunction, 20, {0x53, 0x56, 0x8b, 0xd9, 0x57, 0x8d, 0x7b, 0x08, 0x8b, 0xcf,
                           0xe8, 0x01, 0xfa, 0xff, 0xff, 0xe8, 0x3c, 0xb3, 0x06, 0x00}},
+    {CloseFunction, 14, {0x80, 0x7c, 0x24, 0x04, 0x00, 0x56, 0x8b, 0xf1, 0x74, 0x08, 0xc6, 0x46, 0x18, 0x01}},
+    {ConnectingRead, 2, {0x8b, 0x0d}},
+    {ConnectingRead + 6, 4, {0x85, 0xc9, 0x74, 0x2c}},
+    {ConnectingRead + 0x16, 5, {0xe8, 0x6b, 0xfd, 0xff, 0xff}},
+    {MessagesFunction, 1, {0xa1}},
+    {MessagesFunction + 5, 1, {0xc3}},
     {RequestsFunction, 1, {0xa1}},
     {RequestsFunction + 5, 1, {0xc3}},
     {UserFunction, 4, {0x8d, 0x41, 0x04, 0xc3}},

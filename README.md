@@ -2,10 +2,10 @@
 # Login Retry
 
 A *Spore* mini-mod for the login to the Spore servers. It fixes the game's HTTP reader, which takes some valid answers
-of the server for a failed connection, and when a login fails for a reason that can pass by itself, it has the game
-ask the server again a few times before it gives up and shows its message.
+of the server for a failed connection, and when a login fails for a reason that can pass by itself, it lets the player
+into the game at once and has the game ask the server again in the background until it lets the player in.
 
-Current version: **1.0.1**. Download `LoginRetry.sporemod` from the [Login Retry 1.0.1](../../releases/tag/v1.0.1)
+Current version: **1.0.3**. Download `LoginRetry.sporemod` from the [Login Retry 1.0.3](../../releases/tag/v1.0.3)
 release.
 
 ## What it changes
@@ -29,30 +29,36 @@ changed, the failure has not come back.
 
 ### A login that failed is tried again
 
-A login that failed for one of these reasons is sent again after 1, 2, 4 and 8 seconds, while the game's *Connecting*
-window stays on screen, for as long as the whole login has not taken more than 25 seconds:
+When a login fails for one of these reasons, the *Connecting* window closes without a message and the game can be played
+right away. The login goes on in the background: it is sent again after 1, 2, 4 and 8 seconds and then every 20 seconds,
+for up to fifteen minutes. When it works, the player's name appears in its usual place:
 
 - the server could not be reached: no connection, a connection that broke, no answer in time;
 - the server answered with HTTP 5xx;
+- the game could not read the answer, which it also reports when the connection ends before the answer begins;
 - the game's "internal application error".
 
-The first try that works logs the player in as usual, and no message is shown. If every try fails, the game shows the
-same message as without the mod and goes on offline, as before. A server name that cannot be found is the usual sign
-of a computer that is offline, so that failure is tried only once more, a second later.
+If every try fails, the game stays offline, as after its own message, and no message is shown.
 
 The same applies to a login from the game's Login window.
+
+### Too many logins in a row
+
+After a few logins in quick succession — the game started again and again within minutes — the server turns every
+further one away with HTTP 455, and without the mod the game shows the same *"error connecting"* message. By every login
+measured, the server lets three in within about eleven minutes and counts only the ones that worked. The login in
+the background is let in as soon as the oldest of the three is old enough.
 
 ## What it does not change
 
 - **A refused user name or password** (HTTP 401) is never sent again; neither is an account that is not validated, an
   account without the right to the product's online features, or a refused installation code. The game shows its
   message at once, as before.
-- **An answer that turns the login away** (any other HTTP 4xx) and **an answer the game still cannot read** are not
-  sent again either: when the game could not read the answer, four more tries within 21 seconds got the same one.
+- **An answer that turns the login away** (any HTTP 4xx but the 455 above) is not sent again either.
 - **The login that links the installation to the account** ("Confirm Entitlement") is left alone.
-- **Cancel** in the *Connecting* window works at any moment, also between two tries, and stops them.
-- **Nothing happens in the background.** Once the game has shown its message, the mod does nothing more until the
-  next login.
+- **Cancel** in the *Connecting* window works as before while the first request is on its way.
+- **Nothing goes on for ever.** The background tries end with the first one that works, after fifteen minutes, or with a
+  new login from the game's Login window. A refused password is told to the player even then.
 - **The saved login** (`login.prop`) is neither read nor written by the mod. It takes the user name and the password
   from the game's memory at the moment of a retry, hands them to the game's own login function and keeps no copy.
   The mod writes no files at all.
@@ -140,8 +146,9 @@ from them, which come under the Microsoft license and are not redistributed. `-D
 accept that license. If you already prepared these dependencies for one of the other mods, set `CIV_DEPS` to that
 `deps` folder (an absolute path) before the first `cmake` run to reuse them.
 
-The release was built with clang-cl 21.1.8 and CMake 4.4; built the same way, a fresh checkout of tag `v1.0.1` gives
-byte for byte the DLL in the release.
+The release was built with clang-cl 21.1.8 and CMake 4.4; built the same way, a fresh checkout of tag `v1.0.3` gives
+the DLL in the release, except for the 144 bytes of the signature at its end. `-DLOGIN_RETRY_TRACE=ON` builds a DLL
+that also writes what it sees to `LoginRetry.log` next to itself, without the user name or the password.
 
 Every text file starts with exactly one empty line and ends with exactly two; `cmake/layout.sh` checks this on each
 build, and `bash cmake/layout.sh --fix` fixes it.
@@ -156,23 +163,26 @@ The mod was tried in the game on 10 and 11 November 2026, in builds that also wr
   function again worked in the game;
 - with the changed byte, all 30 logins worked at the first request, among them a third start within five minutes.
 
-Version 1.0.1 changes only the check of the game executable, to take Steam's `SporeApp.exe`. It was checked against
-Steam's executable with the tests below, its code decrypted as Steam decrypts it, and was not played with Steam's copy.
+Version 1.0.3 was tried in the game on 26 December 2026, started again and again until the server answered HTTP 455. The
+window closed, the game could be played at once, and the login went through by itself in the background a few minutes
+later, once in the middle of an adventure. It was not played with Steam's copy; it was checked against Steam's
+executable with the tests below, its code decrypted as Steam decrypts it.
 
 Releases are checked with tests that are not part of this repository:
 
 - the game's own status line reader, taken from `SporeApp_ModAPIFix.exe` and from Steam's `SporeApp.exe`, runs in an
   emulator with the byte as shipped and as changed: as shipped it rejects `HTTP/1.1 200 `, changed it reads it, and
   every other line — with a reason phrase, too short, malformed, with a status outside 100–599 — is treated as before;
-- a Wine test loads the built `LoginRetry.dll` into a stand-in for the game: a program with the game's image size
-  and time stamp, placed at another base address than the game prefers, that holds at the game's own addresses
-  functions beginning with the game's bytes, the two function tables in read-only memory, the code around the byte
-  in memory that cannot be written, and the request queue. It plays logins against the DLL — one that works, server
-  errors followed by a success, a server that stays away, a server name that is not found, a refused password, an
-  account that is not validated, a missing entitlement, HTTP 429, an answer that is not HTTP, Cancel between two
-  tries, the login that links the installation code, a password that is gone at the moment of the retry, a result on
-  another thread, a new login between two tries — and checks every request the DLL sends, when it sends it, what the
-  game is told, and that shutting down puts the tables and the byte back;
+- a Wine test loads the built `LoginRetry.dll` into a stand-in for the game: a program with the game's image size and
+  time stamp, placed at another base address than the game prefers, that holds at the game's own addresses functions
+  beginning with the game's bytes, the two function tables in read-only memory, the code around the byte in memory
+  that cannot be written, and the request queue. It plays logins against the DLL — one that works, server errors
+  followed by a success, a server that stays away, too many logins (HTTP 455), a server name that is not found, a
+  refused password, an account that is not validated, a missing entitlement, HTTP 429, an answer that is not HTTP,
+  Cancel between two tries and while the server asks to wait, the login that links the installation code, a password
+  that is gone at the moment of the retry, a result on another thread, a new login between two tries — and checks
+  every request the DLL sends, when it sends it, what the game is told, and that shutting down puts the tables and the
+  byte back;
 - the same program checks that the DLL refuses a table another mod changed, changed code and a foreign executable,
   each with its message and without changing anything;
 - the same tests run again in a stand-in with the image size of Steam's `SporeApp.exe`, and a stand-in with an image

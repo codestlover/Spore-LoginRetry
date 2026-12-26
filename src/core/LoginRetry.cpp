@@ -330,8 +330,9 @@ void Init() {
     if (!HostMatches()) {
         MessageBoxW(nullptr,
                     L"" LOGIN_RETRY_NAME " could not start: this version of Spore is not supported. A login that "
-                    L"fails is not tried again.\n\n" LOGIN_RETRY_NAME " supports only Spore Galactic Adventures "
-                    L"with the March 2017 patch (SporeApp_ModAPIFix.exe, or Steam's SporeApp.exe).",
+                    L"fails is not tried again.\n\n" LOGIN_RETRY_NAME " supports only version 3.1.0.29 (October "
+                    L"2024) of Spore Galactic Adventures, from GOG, Steam or the EA app. If your copy is older, update "
+                    L"the game.",
                     ModNameWide, MB_OK | MB_ICONERROR);
         return;
     }

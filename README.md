@@ -5,7 +5,7 @@ A *Spore* mini-mod for the login to the Spore servers. It fixes the game's HTTP 
 of the server for a failed connection, and when a login fails for a reason that can pass by itself, it lets the player
 into the game at once and has the game ask the server again in the background until it lets the player in.
 
-Current version: **1.0.3**. Download `LoginRetry.sporemod` from the [Login Retry 1.0.3](../../releases/tag/v1.0.3)
+Current version: **1.0.4**. Download `LoginRetry.sporemod` from the [Login Retry 1.0.4](../../releases/tag/v1.0.4)
 release.
 
 ## What it changes
@@ -79,13 +79,22 @@ The mod does its work only while the game logs in. During play it costs nothing.
 
 To remove the mod, use **Spore ModAPI Easy Uninstaller → Login Retry**. The mod stores nothing in saves.
 
-Login Retry supports *Spore Galactic Adventures* with the March 2017 patch (`SporeApp_ModAPIFix.exe`, the version
-the ModAPI Launcher Kit runs, and the `SporeApp.exe` of the Steam copy, the same game build). Since 1.0.1 it works
-with Steam's copy of Spore GA: Steam's protection adds a section of its own to the executable, which makes its image
-larger, and 1.0.0 refused it as an unsupported version. The game's code is encrypted in Steam's file and is the same
-as in `SporeApp_ModAPIFix.exe` once Steam has decrypted it, before the mod looks at it; the mod checks it byte for
-byte as on any other copy. On any other game build it changes nothing and shows a message instead. It also shows a
-message when the game's login code is not the one it knows, and then leaves the login as it is.
+Login Retry supports version 3.1.0.29 (October 2024) of *Spore Galactic Adventures*, whichever store it comes from:
+
+- **GOG**: the `SporeApp.exe` of the current GOG download. It is the same file as the `SporeApp_ModAPIFix.exe` below
+  (SHA-256 `dc04aee5a3debc3f1ad4c1a937460e99a29b9bd3bc285008be83615dd5e59a37`), so everything checked with one holds
+  for the other.
+- **EA app and Origin**: `SporeApp_ModAPIFix.exe`, which the ModAPI Launcher Kit runs in place of the game's own
+  executable.
+- **Steam**: `SporeApp.exe`, the same game build with a section of Steam's protection on top. The game's code is
+  encrypted in Steam's file and is the same as in `SporeApp_ModAPIFix.exe` once Steam has decrypted it, before the mod
+  looks at it. Supported since 1.0.1.
+
+The older version 3.1.0.22 (March 2017) from GOG or Steam is not supported: update the game first. Neither is the disc
+version. **Spore ModAPI Easy Uninstaller** shows the version of your copy in its bottom left corner.
+
+On any other game build Login Retry changes nothing and shows a message instead. It also shows a message when the
+game's login code is not the one it knows, and then leaves the login as it is.
 
 ## Other mods
 
@@ -146,7 +155,7 @@ from them, which come under the Microsoft license and are not redistributed. `-D
 accept that license. If you already prepared these dependencies for one of the other mods, set `CIV_DEPS` to that
 `deps` folder (an absolute path) before the first `cmake` run to reuse them.
 
-The release was built with clang-cl 21.1.8 and CMake 4.4; built the same way, a fresh checkout of tag `v1.0.3` gives
+The release was built with clang-cl 21.1.8 and CMake 4.4; built the same way, a fresh checkout of tag `v1.0.4` gives
 the DLL in the release, except for the 144 bytes of the signature at its end. `-DLOGIN_RETRY_TRACE=ON` builds a DLL
 that also writes what it sees to `LoginRetry.log` next to itself, without the user name or the password.
 
@@ -165,8 +174,9 @@ The mod was tried in the game on 10 and 11 November 2026, in builds that also wr
 
 Version 1.0.3 was tried in the game on 26 December 2026, started again and again until the server answered HTTP 455. The
 window closed, the game could be played at once, and the login went through by itself in the background a few minutes
-later, once in the middle of an adventure. It was not played with Steam's copy; it was checked against Steam's
-executable with the tests below, its code decrypted as Steam decrypts it.
+later, once in the middle of an adventure. It was not played with a Steam or GOG copy: it was checked against Steam's
+executable with the tests below, its code decrypted as Steam decrypts it, and GOG's executable is the same file as the
+`SporeApp_ModAPIFix.exe` it was played and checked with.
 
 Releases are checked with tests that are not part of this repository:
 
